@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "verify": "npm run build && vitest run",
     "seed:large": "tsx server/large.ts",
-    "start:large": "tsx server/start.ts --large"
+    "start:large": "tsx server/start.ts --large",
+    "verify:browser": "tsx tests/browser.ts"
   },
   "dependencies": {
     "express": "^5.3.0",

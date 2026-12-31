@@ -1,0 +1,204 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f7fa;
+  color: #192941;
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+header {
+  background: #152841;
+  color: white;
+}
+header > div,
+main {
+  width: min(1160px, 94%);
+  margin: auto;
+}
+header > div,
+.issue,
+.tools,
+footer,
+.group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header > div {
+  padding: 16px 0;
+}
+strong {
+  font-size: 18px;
+}
+strong span {
+  display: inline-block;
+  background: #60dec7;
+  border-radius: 7px;
+  color: #142941;
+  padding: 1px 7px;
+  margin-right: 8px;
+}
+header label {
+  font-size: 13px;
+  color: #c3d0de;
+}
+header select {
+  margin-left: 6px;
+  background: #233e5c;
+  color: white;
+  border-color: #50637a;
+}
+main {
+  padding: 38px 0;
+}
+small {
+  font-weight: 600;
+  color: #507088;
+}
+h1 {
+  font-size: 34px;
+  margin: 3px 0 22px;
+  letter-spacing: -1px;
+}
+button,
+input,
+select {
+  max-width: 100%;
+  background: white;
+  color: inherit;
+  border: 1px solid #ced7e2;
+  border-radius: 7px;
+  padding: 9px 13px;
+  font: inherit;
+  font-size: 14px;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  font-weight: 600;
+}
+button:hover:not(:disabled) {
+  background: #eaf4f4;
+  color: #006656;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+.primary {
+  background: #007869;
+  color: white;
+  border-color: #007869;
+}
+section,
+dialog {
+  background: white;
+  border-radius: 12px;
+  border: 1px solid #dce3ec;
+  margin-bottom: 22px;
+  color: inherit;
+}
+.issue,
+.results,
+.tools,
+footer {
+  padding: 20px 24px;
+}
+.issue select {
+  width: 185px;
+}
+p,
+footer {
+  color: #59687a;
+  font-size: 14px;
+}
+.issue p,
+.results p {
+  margin: 4px 0 0;
+}
+.results button {
+  float: right;
+}
+.list {
+  overflow: hidden;
+}
+input {
+  width: 305px;
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 16px;
+  border-bottom: 1px solid #e5ebf1;
+}
+th {
+  background: #f8fafc;
+  padding-block: 10px;
+}
+th button {
+  border: none;
+  background: transparent;
+  padding: 2px 0;
+  font-size: 13px;
+  color: #526781;
+}
+td button {
+  padding: 5px 12px;
+  color: #006f65;
+}
+code {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.ACTIVE,
+.REVOKED {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.4px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  background: #dcf7ed;
+  color: #056754;
+  font-weight: 700;
+}
+.REVOKED,
+.danger,
+[role="alert"] {
+  color: #a23336;
+  background: #fff0ee;
+}
+.empty {
+  text-align: center;
+  padding: 40px;
+}
+dialog {
+  margin: auto;
+  padding: 28px;
+  max-width: 94%;
+  width: 445px;
+}
+dialog::backdrop {
+  background: #10284670;
+}
+dialog footer {
+  padding: 28px 0 0;
+}
+h2 {
+  margin-top: 0;
+}
