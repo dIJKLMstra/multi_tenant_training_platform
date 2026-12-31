@@ -73,13 +73,19 @@ export function list(
   };
 }
 
+// Node 22.13 iterators can outlive the statement across asynchronous yields.
+// Keep each statement reachable until its stream ends or the client disconnects.
+const streamingStatements = new Set<ReturnType<DatabaseSync["prepare"]>>();
 async function* csv(file: string, query: Query) {
   const reader = new DatabaseSync(file, { readOnly: true });
+  let statement: ReturnType<DatabaseSync["prepare"]> | undefined;
   try {
+    statement = reader.prepare(query.sql);
+    streamingStatements.add(statement);
     yield "Learner name,Course title,Serial number,Issue date\r\n";
     let chunk = "",
       n = 0;
-    for (const row of reader.prepare(query.sql).iterate(...query.params)) {
+    for (const row of statement.iterate(...query.params)) {
       chunk +=
         [row.name, row.title, row.serial, row.local_date]
           .map((v) => '"' + String(v).replaceAll('"', '""') + '"')
@@ -92,6 +98,7 @@ async function* csv(file: string, query: Query) {
     }
     if (chunk) yield chunk;
   } finally {
+    if (statement) streamingStatements.delete(statement);
     reader.close();
   }
 }

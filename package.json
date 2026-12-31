@@ -9,7 +9,7 @@
   "scripts": {
     "start": "npm ci --no-audit --no-fund && npm run build && tsx server/start.ts",
     "build": "tsc --noEmit && vite build",
-    "verify": "npm run build && vitest run",
+    "verify": "npm run build && vitest run --disableConsoleIntercept",
     "seed:large": "tsx server/large.ts",
     "start:large": "tsx server/start.ts --large",
     "verify:browser": "tsx tests/browser.ts"

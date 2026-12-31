@@ -296,7 +296,10 @@ function Dashboard({ actor }: { actor: string }) {
           <p className="empty">No certificates found.</p>
         )}
         <footer>
-          <span>{data?.total ?? "–"} {data?.total === 1 ? "certificate" : "certificates"}</span>
+          <span>
+            {data?.total ?? "–"}{" "}
+            {data?.total === 1 ? "certificate" : "certificates"}
+          </span>
           <div className="group">
             <button disabled={page === 1} onClick={() => setPage(page - 1)}>
               Previous
