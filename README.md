@@ -4,11 +4,13 @@ A local React and TypeScript console for tenant admins to review certificates, i
 
 ## Run locally
 
-Use Node.js 22.13.0 and npm 10.9.2 (tested versions). Node 22 prints an experimental warning for its built-in SQLite module. From the repository root run
+Use Node.js 22.13.0 or newer for the built-in SQLite module. Tested with Node 22.13.0 and npm 10.9.2. Node 22 prints an experimental SQLite warning. From the repository root run
 
 ```sh
 npm start
 ```
+
+If the shell selects an older Node version, the project npm scripts look for Node 22.13.0 installed by nvm on macOS or Linux. They switch only for that command. If the pinned version is missing, run `nvm install` in the repository root. For direct `node` or `npx` commands, run `nvm use` in that terminal first. Both commands read [.nvmrc](.nvmrc).
 
 This installs the locked dependencies with npm ci, type-checks, builds, initializes data/demo.sqlite on first use and listens on [127.0.0.1:3000](http://127.0.0.1:3000). Set PORT to change the port. The initial install needs registry access. Stop with Ctrl+C. To get fresh fixtures, stop the app and move the data directory aside before starting again.
 
@@ -28,7 +30,7 @@ npm run verify
 npm run verify:browser
 ```
 
-The first command builds and runs all A1–A7 integration tests, including the large export. The second is an optional headless smoke test requiring installed Google Chrome and a current build.
+The first command builds and runs all A1–A7 integration tests, including the large export. Use `npm run verify -- --reporter=verbose` to see each test name. The second is an optional headless smoke test requiring installed Google Chrome and a current build.
 
 For manual reproduction, start from the fresh fixtures. In a second shell set
 
@@ -63,7 +65,7 @@ curl -i -X POST -H "$east" "$api/certificates/100/revoke"
 To inspect persistent audit events without extra tools, run
 
 ```sh
-node --input-type=module -e "import {DatabaseSync} from 'node:sqlite'; console.table(new DatabaseSync('data/demo.sqlite',{readOnly:true}).prepare('SELECT * FROM audit_events').all())"
+npm run audit:events
 ```
 
 ### Large export

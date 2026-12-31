@@ -7,12 +7,13 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "start": "npm ci --no-audit --no-fund && npm run build && tsx server/start.ts",
-    "build": "tsc --noEmit && vite build",
-    "verify": "npm run build && vitest run --disableConsoleIntercept",
-    "seed:large": "tsx server/large.ts",
-    "start:large": "tsx server/start.ts --large",
-    "verify:browser": "tsx tests/browser.ts"
+    "start": "node scripts/with-node.cjs \"npm ci --no-audit --no-fund && npm run build && tsx server/start.ts\"",
+    "build": "node scripts/with-node.cjs \"tsc --noEmit && vite build\"",
+    "verify": "node scripts/with-node.cjs \"npm run build && vitest run --disableConsoleIntercept\"",
+    "seed:large": "node scripts/with-node.cjs \"tsx server/large.ts\"",
+    "start:large": "node scripts/with-node.cjs \"tsx server/start.ts --large\"",
+    "verify:browser": "node scripts/with-node.cjs \"tsx tests/browser.ts\"",
+    "audit:events": "node scripts/with-node.cjs \"node scripts/audit.cjs\""
   },
   "dependencies": {
     "express": "^5.3.0",
