@@ -1,3 +1,5 @@
+import { fork } from "node:child_process";
+import { once } from "node:events";
 import { beforeEach, afterEach, it, expect } from "vitest";
 import request from "supertest";
 import { mkdtempSync, rmSync } from "node:fs";
@@ -130,4 +132,40 @@ it("rolls back issuance and operation state if the audit fails", () => {
     count("audit_events"),
     count("bulk_operations"),
   ]).toEqual([2, 2, 0]);
+});
+
+it("A2 independent processes race on the same SQLite operation", async () => {
+  const children = [1, 2].map(() =>
+    fork("tests/writer.ts", [file], { execArgv: ["--import", "tsx"] }),
+  );
+  try {
+    await Promise.all(children.map((child) => once(child, "message")));
+    const replies = children.map((child) => once(child, "message"));
+    for (const child of children) child.send("start");
+    const [[first], [second]] = await Promise.all(replies);
+    expect(first.status).toBe(200);
+    expect(second).toEqual(first);
+    expect([
+      count("certificates"),
+      count("audit_events"),
+      count("bulk_operations"),
+    ]).toEqual([4, 4, 1]);
+  } finally {
+    for (const child of children) child.kill();
+  }
+}, 15000);
+
+it("A5 sorts by calendar date with ID ties even when UTC order differs", async () => {
+  ctx.db
+    .exec(`INSERT INTO certificates(id,tenant,course,learner,serial,issued_at,local_date)
+ VALUES (300,'East',101,101,'Later ID','2026-01-10T13:05:00Z','2026-01-11'),
+ (301,'East',101,103,'Previous day','2026-01-10T12:59:00Z','2026-01-10')`);
+  expect(
+    (await get("?sort=date&dir=asc")).body.rows.map(
+      (r: { id: number }) => r.id,
+    ),
+  ).toEqual([301, 100, 300]);
+  const csv = (await get("/export?sort=date&dir=asc")).text;
+  expect(csv.indexOf("Previous day")).toBeLessThan(csv.indexOf("EAST-001"));
+  expect(csv.indexOf("EAST-001")).toBeLessThan(csv.indexOf("Later ID"));
 });
