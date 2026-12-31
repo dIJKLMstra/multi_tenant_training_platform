@@ -7,3 +7,6 @@ data/
 .DS_Store
 ai/sessions/
 *.log
+
+/first.csv
+/second.csv
