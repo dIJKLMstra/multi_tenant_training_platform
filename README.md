@@ -232,4 +232,15 @@ Save the printed path if you want to restore the old data. Re-run [Prepare Termi
 - A BEGIN IMMEDIATE transaction covers idempotency lookup, writes, audit and saved response. The key is scoped to tenant and actor. The client retains a retry key for the current course until success or a course change. Reloading loses the browser key. Database uniqueness still prevents duplicate issuance. A revoked certificate remains ineligible for automatic reissue.
 - Incomplete and certified learners are skipped. A serial collision fails that learner. Audit and unexpected storage errors roll back the operation. SQLite serializes writers and has a five-second busy timeout. Synchronous issuance targets small courses.
 - Exports use a separate WAL reader, batches of 500 and HTTP backpressure. Initial sorting can occupy the Node event loop. The browser collects the CSV as a Blob before saving. The measured case covers 100,000 rows on a local machine.
-- This public repository includes implementation and verification instructions. Native AI session exports, private instruction material and candidate-written answers are outside this public build. It is not a complete interview submission package.
+## Verification record and submission status
+
+The last automated run covered all seven scenarios in ten integration tests and a separate Chrome smoke test. The browser check covers issuance, search, details, revocation, download and actor switching. The API tests cover concurrent retries and audit counts. The [decision log](ai/decision-log.md) records the export failure, fix and measured results. Manual acceptance is still in progress.
+
+| Item | Location or status |
+|---|---|
+| Source and history | [Public repository](https://github.com/dIJKLMstra/multi_tenant_training_platform) · run `git rev-parse HEAD` for the checked-out revision |
+| Reproduction | [Startup](#run-locally) · [Tests](#verification) · [Manual A1–A7](#manual-walkthrough) · [Limitations](#design-and-limitations) |
+| AI evidence | [Session index](ai/session-index.csv) · [Export format](ai/sessions/README.md) · [Completeness declaration](ai/completeness.md) |
+| Outstanding | Review the separate transcript, finalize the session end time and provide the candidate-only written answers and confirmation separately. |
+
+The public repository excludes raw conversations, database files and the supplied assessment. No final submission has been sent.

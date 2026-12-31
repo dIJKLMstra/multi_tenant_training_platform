@@ -5,7 +5,10 @@ data/
 *.db*
 .env*
 .DS_Store
-ai/sessions/
+ai/sessions/*
+!ai/sessions/README.md
+/submission-private/
+/written-answers.md
 *.log
 
 /first.csv

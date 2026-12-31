@@ -1,6 +1,14 @@
 # Implementation decisions
 
-The entries below describe the public build. The original planning and implementation conversation is excluded from this public repository. These entries do not replace a native session export.
+All entries refer to [session 01a2cafe-b72e-7063-8e77-a0d5780c1b9b](session-index.csv) on 2026-12-31. Times below are UTC. The original design proposed better-sqlite3 and a CSV worker. The review prioritized reproducibility and the four workflows.
+
+| Session evidence | Verification |
+|---|---|
+| Accepted revision, 07:41–07:47 | [Database setup](../server/db.ts) and [A1](../tests/api.test.ts#L35) |
+| Consistency decision, 07:48–07:53 | [Concurrent retries](../tests/api.test.ts#L60) and [two independent processes](../tests/api.test.ts#L137) |
+| Corrected implementation, 07:51:44–07:52:15 | The HTTP socket closed mid-export. At 07:51:55 the server reported a finalized statement. [Regression test](../tests/export.test.ts#L10) |
+| Performance tradeoff, 07:53:15 | Two 100,000-row exports took 987 ms and 764 ms. The concurrent list took 214 ms. [Streaming implementation](../server/read.ts) |
+| Setup correction, 08:00–08:01 | The user reported Node 16. Reproduced that shell and verified clean startup, ten tests and Chrome using the [project runtime](../scripts/with-node.cjs) in f4f64df. |
 
 | Decision | Reason | Evidence |
 |---|---|---|
