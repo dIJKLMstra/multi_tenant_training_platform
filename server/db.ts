@@ -1,31 +1,40 @@
-import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync } from 'node:fs'
-import { dirname } from 'node:path'
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import { dirname } from "node:path";
 
-const clocks = new Map<string, Intl.DateTimeFormat>()
+const clocks = new Map<string, Intl.DateTimeFormat>();
 export function localTime(utc: string, zone: string) {
-  if (!clocks.has(zone)) clocks.set(zone, new Intl.DateTimeFormat('sv-SE', {
-    timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-  }))
-  return clocks.get(zone)!.format(new Date(utc))
+  if (!clocks.has(zone))
+    clocks.set(
+      zone,
+      new Intl.DateTimeFormat("sv-SE", {
+        timeZone: zone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      }),
+    );
+  return clocks.get(zone)!.format(new Date(utc));
 }
 
 export function transaction<T>(db: DatabaseSync, work: () => T): T {
-  db.exec('BEGIN IMMEDIATE')
+  db.exec("BEGIN IMMEDIATE");
   try {
-    const value = work()
-    db.exec('COMMIT')
-    return value
+    const value = work();
+    db.exec("COMMIT");
+    return value;
   } catch (error) {
-    db.exec('ROLLBACK')
-    throw error
+    db.exec("ROLLBACK");
+    throw error;
   }
 }
 
 export function open(file: string) {
-  mkdirSync(dirname(file), {recursive:true})
-  const db = new DatabaseSync(file)
+  mkdirSync(dirname(file), { recursive: true });
+  const db = new DatabaseSync(file);
   db.exec(`
     PRAGMA busy_timeout=5000;
     PRAGMA foreign_keys=ON;
@@ -71,29 +80,62 @@ export function open(file: string) {
       PRIMARY KEY(tenant,actor,key),
       FOREIGN KEY(tenant,actor) REFERENCES admins(tenant,email)
     ) STRICT;
-  `)
+  `);
   transaction(db, () => {
-    if (db.prepare('SELECT 1 FROM tenants').get()) return
+    if (db.prepare("SELECT 1 FROM tenants").get()) return;
     for (const [tenant, zone, actor, base] of [
-      ['East','Australia/Sydney','alice@east.test',100],
-      ['West','Australia/Perth','bob@west.test',200]
+      ["East", "Australia/Sydney", "alice@east.test", 100],
+      ["West", "Australia/Perth", "bob@west.test", 200],
     ] as const) {
-      db.prepare('INSERT INTO tenants VALUES (?,?)').run(tenant,zone)
-      db.prepare('INSERT INTO admins VALUES (?,?)').run(actor,tenant)
-      const course = base+1
-      db.prepare('INSERT INTO courses VALUES (?,?,?), (?,?,?)')
-        .run(tenant,course,'Safety 101',tenant,base+2,'First Aid')
-      const names = ['Alex Lee','Robin Park','Sam Taylor','Casey Chen']
-      names.forEach((name,i) => {
-        db.prepare('INSERT INTO learners VALUES (?,?,?)').run(tenant,base+i,name)
-        db.prepare('INSERT INTO enrollments VALUES (?,?,?,?)').run(tenant,course,base+i,Number(i!==2))
-      })
-      db.prepare('INSERT INTO enrollments VALUES (?,?,?,1)').run(tenant,base+2,base)
-      const utc='2026-01-10T13:30:00Z'
-      db.prepare('INSERT INTO certificates (id,tenant,course,learner,serial,issued_at,local_date) VALUES (?,?,?,?,?,?,?)')
-        .run(base,tenant,course,base,tenant.toUpperCase()+'-001',utc,localTime(utc,zone).slice(0,10))
-      db.prepare("INSERT INTO audit_events VALUES (?,?,'ISSUE',?,?)").run(tenant,base,actor,utc)
+      db.prepare("INSERT INTO tenants VALUES (?,?)").run(tenant, zone);
+      db.prepare("INSERT INTO admins VALUES (?,?)").run(actor, tenant);
+      const course = base + 1;
+      db.prepare("INSERT INTO courses VALUES (?,?,?), (?,?,?)").run(
+        tenant,
+        course,
+        "Safety 101",
+        tenant,
+        base + 2,
+        "First Aid",
+      );
+      const names = ["Alex Lee", "Robin Park", "Sam Taylor", "Casey Chen"];
+      names.forEach((name, i) => {
+        db.prepare("INSERT INTO learners VALUES (?,?,?)").run(
+          tenant,
+          base + i,
+          name,
+        );
+        db.prepare("INSERT INTO enrollments VALUES (?,?,?,?)").run(
+          tenant,
+          course,
+          base + i,
+          Number(i !== 2),
+        );
+      });
+      db.prepare("INSERT INTO enrollments VALUES (?,?,?,1)").run(
+        tenant,
+        base + 2,
+        base,
+      );
+      const utc = "2026-01-10T13:30:00Z";
+      db.prepare(
+        "INSERT INTO certificates (id,tenant,course,learner,serial,issued_at,local_date) VALUES (?,?,?,?,?,?,?)",
+      ).run(
+        base,
+        tenant,
+        course,
+        base,
+        tenant.toUpperCase() + "-001",
+        utc,
+        localTime(utc, zone).slice(0, 10),
+      );
+      db.prepare("INSERT INTO audit_events VALUES (?,?,'ISSUE',?,?)").run(
+        tenant,
+        base,
+        actor,
+        utc,
+      );
     }
-  })
-  return db
+  });
+  return db;
 }
